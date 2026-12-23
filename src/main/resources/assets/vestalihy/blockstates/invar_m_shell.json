@@ -1,0 +1,10 @@
+{
+	"variants": {
+		"facing=down": { "model": "vestalihy:block/invar_m_shell", "x": 180 },
+		"facing=up": { "model": "vestalihy:block/invar_m_shell" },
+		"facing=north": { "model": "vestalihy:block/invar_m_shell", "x": 90 },
+		"facing=south": { "model": "vestalihy:block/invar_m_shell", "x": 90, "y": 180 },
+		"facing=east": { "model": "vestalihy:block/invar_m_shell", "x": 90, "y": 90 },
+		"facing=west": { "model": "vestalihy:block/invar_m_shell", "x": 90, "y": 270 }
+	}
+}

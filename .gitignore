@@ -16,10 +16,12 @@ out
 # gradle
 build
 .gradle
+runs
 
 # other
 eclipse
 run
+*.log
 
 # Files from Forge MDK
 forge*changelog.txt

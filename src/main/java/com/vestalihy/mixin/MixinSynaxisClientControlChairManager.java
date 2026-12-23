@@ -1,5 +1,23 @@
+/*
+ * Decompiled with CFR 0.152.
+ * 
+ * Could not load the following classes:
+ *  net.minecraft.client.Minecraft
+ *  org.spongepowered.asm.mixin.Mixin
+ *  org.spongepowered.asm.mixin.Pseudo
+ *  org.spongepowered.asm.mixin.injection.At
+ *  org.spongepowered.asm.mixin.injection.Inject
+ *  org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable
+ */
 package com.vestalihy.mixin;
 
+import com.vestalihy.client.AimingHandler;
+import com.vestalihy.client.Keybinds;
+import java.lang.reflect.Constructor;
+import java.lang.reflect.Executable;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import net.minecraft.client.Minecraft;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
@@ -7,98 +25,76 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Pseudo
-@Mixin(targets = "com.verr1.synaxis.foundation.input.ClientControlChairManager", remap = false)
+@Mixin(targets={"com.verr1.synaxis.foundation.input.ClientControlChairManager"}, remap=false)
 public class MixinSynaxisClientControlChairManager {
-
-    @Inject(method = "isViewLockActive", at = @At("HEAD"), cancellable = true, remap = false)
-    private static void vestalihy$onIsViewLockActive(CallbackInfoReturnable<Boolean> cir) {
-        if (com.vestalihy.client.AimingHandler.isAiming() && com.vestalihy.client.AimingHandler.isCommanderScope()) {
-            cir.setReturnValue(false);
+    @Inject(method={"isViewLockActive"}, at={@At(value="HEAD")}, cancellable=true, remap=false, require=0, expect=0)
+    private static void vestalihy$onIsViewLockActive(CallbackInfoReturnable<Boolean> callbackInfoReturnable) {
+        if (AimingHandler.isAiming() && AimingHandler.isCommanderScope()) {
+            callbackInfoReturnable.setReturnValue(false);
         }
     }
 
-    @Inject(method = "shouldCancelMouseTurn", at = @At("HEAD"), cancellable = true, remap = false)
-    private static void vestalihy$onShouldCancelMouseTurn(CallbackInfoReturnable<Boolean> cir) {
-        if (com.vestalihy.client.AimingHandler.isAiming() && com.vestalihy.client.AimingHandler.isCommanderScope()) {
-            cir.setReturnValue(false);
+    @Inject(method={"shouldCancelMouseTurn"}, at={@At(value="HEAD")}, cancellable=true, remap=false, require=0, expect=0)
+    private static void vestalihy$onShouldCancelMouseTurn(CallbackInfoReturnable<Boolean> callbackInfoReturnable) {
+        if (AimingHandler.isAiming() && AimingHandler.isCommanderScope()) {
+            callbackInfoReturnable.setReturnValue(false);
         }
     }
 
-    @Inject(method = "shouldOverrideMountedCamera", at = @At("HEAD"), cancellable = true, remap = false)
-    private static void vestalihy$onShouldOverrideMountedCamera(CallbackInfoReturnable<Boolean> cir) {
-        if (com.vestalihy.client.AimingHandler.isAiming()) {
-            cir.setReturnValue(false);
+    @Inject(method={"shouldOverrideMountedCamera"}, at={@At(value="HEAD")}, cancellable=true, remap=false, require=0, expect=0)
+    private static void vestalihy$onShouldOverrideMountedCamera(CallbackInfoReturnable<Boolean> callbackInfoReturnable) {
+        if (AimingHandler.isAiming()) {
+            callbackInfoReturnable.setReturnValue(false);
         }
     }
 
-    @Inject(method = "shouldOwnCameraRotation", at = @At("HEAD"), cancellable = true, remap = false, require = 0, expect = 0)
-    private static void vestalihy$onShouldOwnCameraRotation(CallbackInfoReturnable<Boolean> cir) {
-        if (com.vestalihy.client.AimingHandler.isAiming()) {
-            cir.setReturnValue(false);
+    @Inject(method={"shouldOwnCameraRotation"}, at={@At(value="HEAD")}, cancellable=true, remap=false, require=0, expect=0)
+    private static void vestalihy$onShouldOwnCameraRotation(CallbackInfoReturnable<Boolean> callbackInfoReturnable) {
+        if (AimingHandler.isAiming()) {
+            callbackInfoReturnable.setReturnValue(false);
         }
     }
 
-    @Inject(method = "shouldCaptureLook", at = @At("HEAD"), cancellable = true, remap = false, require = 0, expect = 0)
-    private static void vestalihy$onShouldCaptureLook(CallbackInfoReturnable<Boolean> cir) {
-        if (com.vestalihy.client.AimingHandler.isAiming()) {
-            cir.setReturnValue(false);
+    @Inject(method={"shouldCaptureLook"}, at={@At(value="HEAD")}, cancellable=true, remap=false, require=0, expect=0)
+    private static void vestalihy$onShouldCaptureLook(CallbackInfoReturnable<Boolean> callbackInfoReturnable) {
+        if (AimingHandler.isAiming()) {
+            callbackInfoReturnable.setReturnValue(false);
         }
     }
 
-    @Inject(method = "isReservedKey", at = @At("HEAD"), cancellable = true, remap = false)
-    private static void vestalihy$onIsReservedKey(int key, int scancode, CallbackInfoReturnable<Boolean> cir) {
-        if (com.vestalihy.client.AimingHandler.isAiming()) {
-            net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
-            if (mc.options.keyShift.matches(key, scancode)) {
-                cir.setReturnValue(true);
+    @Inject(method={"isReservedKey"}, at={@At(value="HEAD")}, cancellable=true, remap=false, require=0, expect=0)
+    private static void vestalihy$onIsReservedKey(int n, int n2, CallbackInfoReturnable<Boolean> callbackInfoReturnable) {
+        if (AimingHandler.isAiming()) {
+            Minecraft minecraft = Minecraft.getInstance();
+            if (minecraft.options.keyShift.matches(n, n2)) {
+                callbackInfoReturnable.setReturnValue(true);
                 return;
             }
-            if (com.vestalihy.client.Keybinds.THERMAL_VISION_KEY.matches(key, scancode)) {
-                cir.setReturnValue(true);
+            if (Keybinds.THERMAL_VISION_KEY.matches(n, n2)) {
+                callbackInfoReturnable.setReturnValue(true);
                 return;
             }
-        }
-    }
-
-    @Inject(method = "chairFacingAngles", at = @At("RETURN"), cancellable = true, remap = false)
-    private static void vestalihy$onChairFacingAngles(CallbackInfoReturnable<Object> cir) {
-        Object angles = cir.getReturnValue();
-        if (angles != null) {
-            try {
-                float yaw = 0;
-                float pitch = 0;
-                
-                try {
-                    java.lang.reflect.Field yawField = angles.getClass().getDeclaredField("yaw");
-                    yawField.setAccessible(true);
-                    yaw = yawField.getFloat(angles);
-                } catch (NoSuchFieldException e) {
-                    java.lang.reflect.Method yawMethod = angles.getClass().getDeclaredMethod("yaw");
-                    yawMethod.setAccessible(true);
-                    yaw = (float) yawMethod.invoke(angles);
-                }
-
-                try {
-                    java.lang.reflect.Field pitchField = angles.getClass().getDeclaredField("pitch");
-                    pitchField.setAccessible(true);
-                    pitch = pitchField.getFloat(angles);
-                } catch (NoSuchFieldException e) {
-                    java.lang.reflect.Method pitchMethod = angles.getClass().getDeclaredMethod("pitch");
-                    pitchMethod.setAccessible(true);
-                    pitch = (float) pitchMethod.invoke(angles);
-                }
-
-                // Add 180 degrees to the yaw to fix the front/back camera click raycast misalignment
-                float correctedYaw = (yaw + 180.0f) % 360.0f;
-
-                java.lang.reflect.Constructor<?> constructor = angles.getClass().getDeclaredConstructor(float.class, float.class);
-                constructor.setAccessible(true);
-                Object correctedAngles = constructor.newInstance(correctedYaw, pitch);
-
-                cir.setReturnValue(correctedAngles);
-            } catch (Throwable t) {
-                // Fail-safe: do not crash if reflection fails
+            if (Keybinds.LAUNCH_PTUR_KEY.matches(n, n2)) {
+                callbackInfoReturnable.setReturnValue(true);
+                return;
+            }
+            if (Keybinds.RANGE_FINDER_KEY.matches(n, n2)) {
+                callbackInfoReturnable.setReturnValue(true);
+                return;
+            }
+            if (Keybinds.CYCLE_OPTICS_KEY.matches(n, n2)) {
+                callbackInfoReturnable.setReturnValue(true);
+                return;
+            }
+            if (Keybinds.RETICLE_COLOR_KEY.matches(n, n2)) {
+                callbackInfoReturnable.setReturnValue(true);
+                return;
+            }
+            if (Keybinds.CONTROL_UP.matches(n, n2) || Keybinds.CONTROL_DOWN.matches(n, n2) || Keybinds.CONTROL_LEFT.matches(n, n2) || Keybinds.CONTROL_RIGHT.matches(n, n2)) {
+                callbackInfoReturnable.setReturnValue(true);
+                return;
             }
         }
     }
 }
+

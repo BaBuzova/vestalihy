@@ -2,57 +2,39 @@
 
 uniform sampler2D DiffuseSampler;
 uniform vec2 InSize;
+uniform float Time;
 
 in vec2 texCoord;
 
 out vec4 fragColor;
 
-uniform float Time;
-
-float rand(vec2 co) {
-    return fract(sin(dot(co + Time, vec2(12.9898, 78.233))) * 43758.5453);
-}
-
 void main() {
-    // "Зашакаливание" — пиксельная размытость
-    float pixelScale = 2.5;
-    vec2 pixCoord = floor(texCoord * (InSize / pixelScale)) / (InSize / pixelScale);
-    
-    // Blur: усредняем 3x3 соседних пикселей вокруг пиксельной координаты
-    vec2 texelSize = pixelScale / InSize;
-    vec3 blurred = vec3(0.0);
-    for (float x = -1.0; x <= 1.0; x++) {
-        for (float y = -1.0; y <= 1.0; y++) {
-            blurred += texture(DiffuseSampler, pixCoord + vec2(x, y) * texelSize).rgb;
-        }
-    }
-    blurred /= 9.0;
-    
-    // Calculate basic luminance
-    float luma = dot(blurred, vec3(0.2126, 0.7152, 0.0722));
-    
-    // Shifted luma for background to keep it dark but visible
-    float backgroundLuma = pow(luma, 0.6) * 0.25;
-    vec3 baseColor = vec3(backgroundLuma);
-    
-    // Detect "hot" objects (Entities at light level 15)
-    // We use a steep step to make them pop as solid white
-    float heat = smoothstep(0.55, 0.75, luma);
-    
-    // Combine base and heat (entities become white)
-    vec3 finalColor = mix(baseColor, vec3(1.0), heat);
-    
-    // Add light dynamic noise (animated film grain)
-    float noise = (rand(pixCoord) - 0.5) * 0.03;
-    finalColor += noise;
-    
-    // Scanlines effect (old TV)
-    float scanline = sin(texCoord.y * InSize.y * 1.5) * 0.1 + 0.9;
-    finalColor *= scanline;
-    
-    // Vignette for more "optics" feel
-    float dist = distance(texCoord, vec2(0.5));
-    finalColor *= smoothstep(0.8, 0.4, dist);
-    
-    fragColor = vec4(finalColor, 1.0);
+    vec2 uv = texCoord;
+    vec4 sceneColor = texture(DiffuseSampler, uv);
+
+    // Arcon-style high-contrast White-Hot mapping.
+    float lum = dot(sceneColor.rgb, vec3(0.299, 0.587, 0.114));
+    float thermalContrast = smoothstep(0.04, 0.65, lum);
+    float glow = max(0.0, lum - 0.70) * 2.5;
+    vec3 thermalColor = vec3(thermalContrast * 2.5 + glow);
+
+    // Microbolometer grain and non-uniformity correction stripes.
+    float grain = fract(sin(dot(uv * 1200.0 + Time * 22.0, vec2(127.1, 311.7))) * 43758.5453);
+    thermalColor += (grain - 0.5) * 0.07;
+    thermalColor += sin(uv.y * 550.0) * 0.025;
+    thermalColor += sin(uv.x * 480.0) * 0.012;
+
+    // Slowly moving NUC refresh line.
+    float sweepPos = fract(Time * 0.04);
+    float sweepLine = smoothstep(sweepPos - 0.005, sweepPos, uv.y)
+                    - smoothstep(sweepPos, sweepPos + 0.005, uv.y);
+    thermalColor += sweepLine * 0.08;
+
+    // Sensor scanlines and square optical vignette.
+    thermalColor -= sin(uv.y * 600.0) * 0.04;
+    vec2 vignetteUv = abs(uv - 0.5) * 2.0;
+    float vignette = 1.0 - pow(max(vignetteUv.x, vignetteUv.y), 3.0) * 0.6;
+    thermalColor *= vignette;
+
+    fragColor = vec4(clamp(thermalColor, 0.0, 1.0), sceneColor.a);
 }

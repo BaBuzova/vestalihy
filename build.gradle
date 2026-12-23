@@ -40,6 +40,12 @@ repositories {
         name = "Mortuusars Github Maven"
         url = "https://raw.githubusercontent.com/mortuusars/resources/main/maven/"
     }
+    // GeckoLib (3D-модели: ПЗРК «Верба» и ракета 9М340)
+    maven {
+        name = "GeckoLib"
+        url = "https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/"
+        content { includeGroup "software.bernie.geckolib" }
+    }
 }
 
 runs {
@@ -63,19 +69,29 @@ runs {
     }
 }
 
-sourceSets.main.resources { srcDir 'src/generated/resources' }
+sourceSets.main.resources {
+    srcDir 'src/generated/resources'
+    // Vestalihy owns stationary-entity cleanup through a persisted Sable UUID;
+    // never fall back to Sable's global entity-type destruction tag.
+    exclude 'data/sable/tags/entity_type/destroy_with_sub_level.json'
+}
 
 dependencies {
     implementation "net.neoforged:neoforge:${neo_version}"
 
-    // Sable dependency
-    implementation("dev.ryanhcode.sable:sable-neoforge-1.21.1:${sable_version}") {
-        transitive = false
-    }
-    implementation "dev.ryanhcode.sable-companion:sable-companion-common-1.21.1:${sable_companion_version}"
+    // Sable dependency (from libs/ folder)
+    compileOnly files('libs/sable-neoforge-1.21.1-2.0.3.jar')
+    compileOnly("dev.ryanhcode.sable-companion:sable-companion-common-1.21.1:${sable_companion_version}") { transitive = false }
 
-    // CBC dependency
-    implementation "com.rbasamoyai:createbigcannons:${cbc_version}"
+    // CBC dependency (from libs/ folder). Keep this aligned with the runtime
+    // version: PartialBlockDamageManager uses float damage since CBC 5.11.7.
+    compileOnly files('libs/createbigcannons-5.11.7+mc.1.21.1.jar')
+
+    // CBC Modern Warfare — система кумулятива HEAP/ДЗ (PturJetEntity extends HEAPBurst).
+    compileOnly files('libs/cbcmodernwarfare-0.0.6v+mc.1.21.1-neoforge.jar')
+
+    // Synaxis — compileOnly: нода Bus/Circuit включается только если мод есть (gated mixin).
+    compileOnly files('libs/synaxis-1.4.3.jar')
 
     // Ritchie's Projectile Library — compileOnly, в рантайме загружается как зависимость CBC.
     // Нужна для компиляции CBCProjectileBurst.spawnConeBurst (generic bound T extends ProjectileBurst).
@@ -86,22 +102,12 @@ dependencies {
 
     // Veil dependency for Sodium/Iris post-processing shader support
     compileOnly("foundry.veil:veil-neoforge-1.21.1:4.0.0")
-}
 
-tasks.register('printVeilRendererMethods') {
-    doLast {
-        def classpath = configurations.compileClasspath.files
-        def urls = classpath.collect { it.toURI().toURL() } as java.net.URL[]
-        def loader = new java.net.URLClassLoader(urls, ClassLoader.systemClassLoader)
-        try {
-            def clazz = loader.loadClass("foundry.veil.api.event.VeilRenderLevelStageEvent\$Stage")
-            println "Values of VeilRenderLevelStageEvent\$Stage:"
-            clazz.getEnumConstants().each { val ->
-                println "  " + val
-            }
-        } catch (Exception e) {
-            println "Could not load class: " + e.message
-        }
+    // GeckoLib — 3D-модели «Вербы» и ракеты. jarJar кладёт его внутрь нашего jar,
+    // implementation даёт его на classpath при компиляции и в runClient.
+    implementation "software.bernie.geckolib:geckolib-neoforge-1.21.1:4.8.4"
+    jarJar(group: "software.bernie.geckolib", name: "geckolib-neoforge-1.21.1", version: "[4.8.4,4.9)") {
+        jarJar.pin(it, "4.8.4")
     }
 }
 

@@ -1,4 +1,4 @@
-{
+﻿{
   "required": true,
   "minVersion": "0.8",
   "package": "com.vestalihy.mixin",
@@ -6,21 +6,36 @@
   "compatibilityLevel": "JAVA_17",
   "refmap": "vestalihy.refmap.json",
   "mixins": [
+    "MixinCreativeModeTab",
+    "MixinCannonMountPoint",
+    "MixinMountedBigCannonContraption",
+    "MixinSableEntitySubLevelUtil",
+    "MixinSynaxisOpticsModuleEndpoint",
+    "AccessorFuzedBigCannonProjectile",
+    "AccessorMediumcannonFuzedProjectile"
   ],
   "client": [
     "MixinCamera",
     "MixinClientLevel",
+    "MixinCreativeModeInventoryScreen",
     "MixinDimensionSpecialEffects",
     "MixinEntityRenderer",
+    "MixinGameRendererSeatView",
+    "MixinItemPickerMenu",
     "MixinLevelRenderer",
+    "MixinLightTexture",
     "MixinLivingEntityRenderer",
     "MixinMouseHandler",
+    "MixinRenderSystem",
     "MixinShaderInstance",
     "MixinSynaxisClientControlChairManager",
     "MixinSynaxisExternalCameraHook",
-    "MixinVanillaSubLevelRenderDispatcher"
+    "MixinVanillaSubLevelRenderDispatcher",
+    "MixinFancySubLevelRenderDispatcher",
+    "accessor.AbstractContainerScreenAccessor"
   ],
   "injectors": {
     "defaultRequire": 1
   }
 }
+

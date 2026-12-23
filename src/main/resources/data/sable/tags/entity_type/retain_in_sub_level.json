@@ -1,6 +1,11 @@
 {
   "replace": false,
   "values": [
-    "vestalihy:tubus"
+    "vestalihy:tubus",
+    "vestalihy:tubus_tow",
+    "vestalihy:tubus_kd",
+    "vestalihy:tubus_tow_kd",
+    "vestalihy:malytka_launcher",
+    "vestalihy:periscope"
   ]
 }
