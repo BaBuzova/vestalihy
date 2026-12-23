@@ -1,0 +1,1415 @@
+{
+  "blend": {
+    "func": "add",
+    "srcrgb": "one",
+    "dstrgb": "zero"
+  },
+  "vertex": "vestalihy:sable_thermal_white",
+  "fragment": "vestalihy:sable_thermal_white",
+  "attributes": [
+    "Position",
+    "Color",
+    "UV0",
+    "UV2",
+    "Normal"
+  ],
+  "samplers": [
+    {
+      "name": "Sampler0"
+    }
+  ],
+  "uniforms": [
+    {
+      "name": "ModelViewMat",
+      "type": "matrix4x4",
+      "count": 16,
+      "values": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "name": "ProjMat",
+      "type": "matrix4x4",
+      "count": 16,
+      "values": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "name": "ChunkOffset",
+      "type": "float",
+      "count": 3,
+      "values": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256ThermalVision",
+      "type": "float",
+      "count": 1,
+      "values": [
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaHeatEngineCount",
+      "type": "float",
+      "count": 1,
+      "values": [
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine0",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine1",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine2",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine3",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine4",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine5",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine6",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine7",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine8",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine9",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine10",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine11",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine12",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine13",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine14",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine15",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine16",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine17",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine18",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine19",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine20",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine21",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine22",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine23",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine24",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine25",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine26",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine27",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine28",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine29",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine30",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine31",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine32",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine33",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine34",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine35",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine36",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine37",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine38",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine39",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine40",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine41",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine42",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine43",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine44",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine45",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine46",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine47",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine48",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine49",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine50",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine51",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine52",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine53",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine54",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine55",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine56",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine57",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine58",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine59",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine60",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine61",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine62",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine63",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine64",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine65",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine66",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine67",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine68",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine69",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine70",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine71",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine72",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine73",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine74",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine75",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine76",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine77",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine78",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine79",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine80",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine81",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine82",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine83",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine84",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine85",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine86",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine87",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine88",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine89",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine90",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine91",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine92",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine93",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine94",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaV256HeatEngine95",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CelkaHeatOcclusion0",
+      "type": "float",
+      "count": 4,
+      "values": [
+        4095.0,
+        4095.0,
+        4095.0,
+        4095.0
+      ]
+    },
+    {
+      "name": "CelkaHeatOcclusion1",
+      "type": "float",
+      "count": 4,
+      "values": [
+        4095.0,
+        4095.0,
+        4095.0,
+        4095.0
+      ]
+    },
+    {
+      "name": "CelkaHeatOcclusion2",
+      "type": "float",
+      "count": 4,
+      "values": [
+        4095.0,
+        4095.0,
+        4095.0,
+        4095.0
+      ]
+    },
+    {
+      "name": "CelkaHeatOcclusion3",
+      "type": "float",
+      "count": 4,
+      "values": [
+        4095.0,
+        4095.0,
+        4095.0,
+        4095.0
+      ]
+    },
+    {
+      "name": "CelkaHeatOcclusion4",
+      "type": "float",
+      "count": 4,
+      "values": [
+        4095.0,
+        4095.0,
+        4095.0,
+        4095.0
+      ]
+    },
+    {
+      "name": "CelkaHeatOcclusion5",
+      "type": "float",
+      "count": 4,
+      "values": [
+        4095.0,
+        4095.0,
+        4095.0,
+        4095.0
+      ]
+    },
+    {
+      "name": "CelkaHeatOcclusion6",
+      "type": "float",
+      "count": 4,
+      "values": [
+        4095.0,
+        4095.0,
+        4095.0,
+        4095.0
+      ]
+    },
+    {
+      "name": "CelkaHeatOcclusion7",
+      "type": "float",
+      "count": 4,
+      "values": [
+        4095.0,
+        4095.0,
+        4095.0,
+        4095.0
+      ]
+    },
+    {
+      "name": "CelkaHeatOcclusion8",
+      "type": "float",
+      "count": 4,
+      "values": [
+        4095.0,
+        4095.0,
+        4095.0,
+        4095.0
+      ]
+    },
+    {
+      "name": "CelkaHeatOcclusion9",
+      "type": "float",
+      "count": 4,
+      "values": [
+        4095.0,
+        4095.0,
+        4095.0,
+        4095.0
+      ]
+    },
+    {
+      "name": "CelkaHeatOcclusion10",
+      "type": "float",
+      "count": 4,
+      "values": [
+        4095.0,
+        4095.0,
+        4095.0,
+        4095.0
+      ]
+    },
+    {
+      "name": "CelkaHeatOcclusion11",
+      "type": "float",
+      "count": 4,
+      "values": [
+        4095.0,
+        4095.0,
+        4095.0,
+        4095.0
+      ]
+    },
+    {
+      "name": "CelkaHeatOcclusion12",
+      "type": "float",
+      "count": 4,
+      "values": [
+        4095.0,
+        4095.0,
+        4095.0,
+        4095.0
+      ]
+    },
+    {
+      "name": "CelkaHeatOcclusion13",
+      "type": "float",
+      "count": 4,
+      "values": [
+        4095.0,
+        4095.0,
+        4095.0,
+        4095.0
+      ]
+    },
+    {
+      "name": "CelkaHeatOcclusion14",
+      "type": "float",
+      "count": 4,
+      "values": [
+        4095.0,
+        4095.0,
+        4095.0,
+        4095.0
+      ]
+    },
+    {
+      "name": "CelkaHeatOcclusion15",
+      "type": "float",
+      "count": 4,
+      "values": [
+        4095.0,
+        4095.0,
+        4095.0,
+        4095.0
+      ]
+    },
+    {
+      "name": "CelkaHeatOcclusion16",
+      "type": "float",
+      "count": 4,
+      "values": [
+        4095.0,
+        4095.0,
+        4095.0,
+        4095.0
+      ]
+    },
+    {
+      "name": "CelkaHeatOcclusion17",
+      "type": "float",
+      "count": 4,
+      "values": [
+        4095.0,
+        4095.0,
+        4095.0,
+        4095.0
+      ]
+    },
+    {
+      "name": "CelkaHeatOcclusion18",
+      "type": "float",
+      "count": 4,
+      "values": [
+        4095.0,
+        4095.0,
+        4095.0,
+        4095.0
+      ]
+    },
+    {
+      "name": "CelkaHeatOcclusion19",
+      "type": "float",
+      "count": 4,
+      "values": [
+        4095.0,
+        4095.0,
+        4095.0,
+        4095.0
+      ]
+    },
+    {
+      "name": "CelkaHeatOcclusion20",
+      "type": "float",
+      "count": 4,
+      "values": [
+        4095.0,
+        4095.0,
+        4095.0,
+        4095.0
+      ]
+    },
+    {
+      "name": "CelkaHeatOcclusion21",
+      "type": "float",
+      "count": 4,
+      "values": [
+        4095.0,
+        4095.0,
+        4095.0,
+        4095.0
+      ]
+    },
+    {
+      "name": "CelkaHeatOcclusion22",
+      "type": "float",
+      "count": 4,
+      "values": [
+        4095.0,
+        4095.0,
+        4095.0,
+        4095.0
+      ]
+    },
+    {
+      "name": "CelkaHeatOcclusion23",
+      "type": "float",
+      "count": 4,
+      "values": [
+        4095.0,
+        4095.0,
+        4095.0,
+        4095.0
+      ]
+    }
+  ]
+}

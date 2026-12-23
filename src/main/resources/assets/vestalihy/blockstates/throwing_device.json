@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "axis=x": { "model": "vestalihy:block/throwing_device", "x": 90, "y": 90 },
+    "axis=y": { "model": "vestalihy:block/throwing_device" },
+    "axis=z": { "model": "vestalihy:block/throwing_device", "x": 90 }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "textures": [
+    "vestalihy:flame/cannon_smoke_fallback0",
+    "vestalihy:flame/cannon_smoke_fallback1",
+    "vestalihy:flame/cannon_smoke_fallback2",
+    "vestalihy:flame/cannon_smoke_fallback3",
+    "vestalihy:flame/cannon_smoke_fallback4",
+    "vestalihy:flame/explosion_smoke0",
+    "vestalihy:flame/explosion_smoke1",
+    "vestalihy:flame/explosion_smoke2",
+    "vestalihy:flame/explosion_smoke3",
+    "vestalihy:flame/explosion_smoke4",
+    "vestalihy:flame/explosion_smoke5"
+  ]
+}

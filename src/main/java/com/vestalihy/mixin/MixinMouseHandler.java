@@ -1,29 +1,41 @@
 package com.vestalihy.mixin;
 
-import com.vestalihy.client.AimingHandler;
 import com.mojang.logging.LogUtils;
-import org.slf4j.Logger;
+import com.vestalihy.client.AimingHandler;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.MouseHandler;
+import org.slf4j.Logger;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(MouseHandler.class)
+@Mixin(value={MouseHandler.class})
 public class MixinMouseHandler {
-    private static final Logger LOGGER = LogUtils.getLogger();
-    @Inject(method = "turnPlayer", at = @At("HEAD"), cancellable = true)
-    private void vestalihy$onTurnPlayer(CallbackInfo ci) {
-        // Do not cancel player turning so that mouse movement still updates player rotation
-        // for РУС / joystick / aircraft control mods while aiming.
+    @Inject(method={"turnPlayer"}, at={@At(value="HEAD")}, cancellable=true)
+    private void vestalihy$onTurnPlayer(CallbackInfo callbackInfo) {
     }
 
-    @Inject(method = "onScroll", at = @At("HEAD"), cancellable = true)
-    private void vestalihy$onScroll(long window, double xOffset, double yOffset, CallbackInfo ci) {
+    @Inject(method={"turnPlayer"}, at={@At(value="TAIL")})
+    private void vestalihy$onTurnPlayerTail(CallbackInfo callbackInfo) {
         if (AimingHandler.isAiming()) {
-            LOGGER.info("[aim-debug] MixinMouseHandler.onScroll: yOffset={} window={}", yOffset, window);
-            AimingHandler.handleMouseScrollDirect(yOffset);
-            ci.cancel();
+            Minecraft minecraft = Minecraft.getInstance();
+            if (minecraft.player != null) {
+                if (AimingHandler.getActivePeriscope() != null) {
+                    AimingHandler.clampRotation(minecraft.player);
+                } else if (AimingHandler.isCommanderScope()) {
+                    AimingHandler.clampCommanderPitch(minecraft.player);
+                }
+            }
+        }
+    }
+
+    @Inject(method={"onScroll"}, at={@At(value="HEAD")}, cancellable=true)
+    private void vestalihy$onScroll(long l, double d, double d2, CallbackInfo callbackInfo) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (AimingHandler.isAiming() && minecraft.screen == null) {
+            AimingHandler.handleMouseScrollDirect(d2);
+            callbackInfo.cancel();
         }
     }
 }

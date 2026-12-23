@@ -30,5 +30,29 @@
         "stream": false
       }
     ]
+  },
+  "atgm_reload": {
+    "sounds": [
+      {
+        "name": "vestalihy:atgm-reload",
+        "stream": false
+      }
+    ]
+  },
+  "nonono": {
+    "sounds": [
+      {
+        "name": "vestalihy:nonono",
+        "stream": false
+      }
+    ]
+  },
+  "verba_launch": {
+    "sounds": [
+      {
+        "name": "vestalihy:verba_launch",
+        "stream": false
+      }
+    ]
   }
 }

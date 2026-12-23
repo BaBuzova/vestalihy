@@ -1,0 +1,9 @@
+{
+	"parent": "vestalihy:block/projectile_block",
+	"textures": {
+		"bottom": "vestalihy:block/atgm_projectile",
+		"particle": "vestalihy:block/atgm_projectile",
+		"side": "vestalihy:block/atgm_projectile",
+		"top": "vestalihy:block/atgm_projectile"
+	}
+}

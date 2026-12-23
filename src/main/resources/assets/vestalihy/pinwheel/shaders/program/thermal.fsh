@@ -14,10 +14,10 @@ float rand(vec2 co) {
 }
 
 void main() {
-    // "Зашакаливание" — пиксельная размытость
-    float pixelScale = 2.5;
+    // Лёгкая пикселизация 1.1 — едва заметная, картинка почти нативная.
+    float pixelScale = 1.1;
     vec2 pixCoord = floor(texCoord * (InSize / pixelScale)) / (InSize / pixelScale);
-    
+
     // Blur: усредняем 3x3 соседних пикселей вокруг пиксельной координаты
     vec2 texelSize = pixelScale / InSize;
     vec3 blurred = vec3(0.0);
@@ -27,32 +27,35 @@ void main() {
         }
     }
     blurred /= 9.0;
-    
+
     // Calculate basic luminance
     float luma = dot(blurred, vec3(0.2126, 0.7152, 0.0722));
-    
-    // Shifted luma for background to keep it dark but visible
-    float backgroundLuma = pow(luma, 0.6) * 0.25;
+
+    // Серый фон: лайтмап мира затемнён (MixinLightTexture ×0.15), мир не
+    // добирается до порога «горячего» — серый держим видимым.
+    float backgroundLuma = pow(luma, 0.6) * 0.5;
     vec3 baseColor = vec3(backgroundLuma);
-    
-    // Detect "hot" objects (Entities at light level 15)
-    // We use a steep step to make them pop as solid white
+
+    // «Горячие» объекты: сущности/персонажи — через зарезервированную яркую
+    // ячейку лайтмапа (block 15 + sky 15), частицы выхлопа — FULL_BRIGHT туда же,
+    // Sable — через выделенный шейдер (ч/б детали). Остальное — серый фон.
+    // Горячие пиксели показываем цветом кадра (Sable — ч/б детали, сущности — белый).
     float heat = smoothstep(0.55, 0.75, luma);
-    
-    // Combine base and heat (entities become white)
-    vec3 finalColor = mix(baseColor, vec3(1.0), heat);
-    
+
+    // Combine base and heat (hot objects show their bright frame color)
+    vec3 finalColor = mix(baseColor, blurred, heat);
+
     // Add light dynamic noise (animated film grain)
     float noise = (rand(pixCoord) - 0.5) * 0.03;
     finalColor += noise;
-    
+
     // Scanlines effect (old TV)
     float scanline = sin(texCoord.y * InSize.y * 1.5) * 0.1 + 0.9;
     finalColor *= scanline;
-    
+
     // Vignette for more "optics" feel
     float dist = distance(texCoord, vec2(0.5));
     finalColor *= smoothstep(0.8, 0.4, dist);
-    
+
     fragColor = vec4(finalColor, 1.0);
 }

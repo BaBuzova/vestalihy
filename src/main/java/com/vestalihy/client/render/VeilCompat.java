@@ -1,9 +1,31 @@
+/*
+ * Decompiled with CFR 0.152.
+ * 
+ * Could not load the following classes:
+ *  foundry.veil.api.client.render.VeilRenderSystem
+ *  foundry.veil.api.client.render.VeilRenderer
+ *  foundry.veil.api.client.render.post.PostPipeline
+ *  foundry.veil.api.client.render.post.PostProcessingManager
+ *  foundry.veil.api.client.render.shader.processor.ShaderPreProcessor
+ *  foundry.veil.api.client.render.shader.uniform.ShaderUniformAccess
+ *  foundry.veil.platform.VeilEventPlatform
+ *  net.minecraft.resources.ResourceLocation
+ *  net.neoforged.fml.ModList
+ */
 package com.vestalihy.client.render;
 
+import com.vestalihy.client.render.VestalihyThermalPreProcessor;
+import foundry.veil.api.client.render.VeilRenderSystem;
+import foundry.veil.api.client.render.VeilRenderer;
+import foundry.veil.api.client.render.post.PostPipeline;
+import foundry.veil.api.client.render.post.PostProcessingManager;
+import foundry.veil.api.client.render.shader.processor.ShaderPreProcessor;
+import foundry.veil.api.client.render.shader.uniform.ShaderUniformAccess;
+import foundry.veil.platform.VeilEventPlatform;
 import net.minecraft.resources.ResourceLocation;
+import net.neoforged.fml.ModList;
 
 public class VeilCompat {
-
     private static Boolean veilAvailable = null;
     private static Boolean sodiumAvailable = null;
     private static Boolean irisAvailable = null;
@@ -11,8 +33,9 @@ public class VeilCompat {
     public static boolean isVeilAvailable() {
         if (veilAvailable == null) {
             try {
-                veilAvailable = net.neoforged.fml.ModList.get().isLoaded("veil");
-            } catch (Throwable e) {
+                veilAvailable = ModList.get().isLoaded("veil");
+            }
+            catch (Throwable throwable) {
                 veilAvailable = false;
             }
         }
@@ -22,9 +45,10 @@ public class VeilCompat {
     public static boolean isSodiumAvailable() {
         if (sodiumAvailable == null) {
             try {
-                var list = net.neoforged.fml.ModList.get();
-                sodiumAvailable = list.isLoaded("sodium") || list.isLoaded("embeddium");
-            } catch (Throwable e) {
+                ModList modList = ModList.get();
+                sodiumAvailable = modList.isLoaded("sodium") || modList.isLoaded("embeddium");
+            }
+            catch (Throwable throwable) {
                 sodiumAvailable = false;
             }
         }
@@ -34,9 +58,10 @@ public class VeilCompat {
     public static boolean isIrisAvailable() {
         if (irisAvailable == null) {
             try {
-                var list = net.neoforged.fml.ModList.get();
-                irisAvailable = list.isLoaded("iris") || list.isLoaded("oculus");
-            } catch (Throwable e) {
+                ModList modList = ModList.get();
+                irisAvailable = modList.isLoaded("iris") || modList.isLoaded("oculus");
+            }
+            catch (Throwable throwable) {
                 irisAvailable = false;
             }
         }
@@ -44,87 +69,84 @@ public class VeilCompat {
     }
 
     public static boolean isIrisShaderActive() {
-        if (isIrisAvailable()) {
+        if (VeilCompat.isIrisAvailable()) {
             try {
-                Class<?> apiClass = Class.forName("net.irisshaders.iris.api.IrisApi");
-                Object apiInstance = apiClass.getMethod("getInstance").invoke(null);
-                return (boolean) apiClass.getMethod("isShaderPackInUse").invoke(apiInstance);
-            } catch (Throwable ignored) {
+                Class<?> clazz = Class.forName("net.irisshaders.iris.api.IrisApi");
+                Object object = clazz.getMethod("getInstance", new Class[0]).invoke(null, new Object[0]);
+                return (Boolean)clazz.getMethod("isShaderPackInUse", new Class[0]).invoke(object, new Object[0]);
+            }
+            catch (Throwable throwable) {
+                // empty catch block
             }
         }
         return false;
     }
 
     public static boolean shouldBypassVanillaShader() {
-        // Bypass vanilla loadEffect() if Sodium is active, Iris is active, or Veil is present
-        // because calling it under these circumstances can cause severe texture corruption or crashes.
-        return isSodiumAvailable() || isIrisAvailable() || isVeilAvailable();
+        return VeilCompat.isSodiumAvailable() || VeilCompat.isIrisAvailable() || VeilCompat.isVeilAvailable();
     }
 
     public static void enableThermalPipeline() {
-        if (isVeilAvailable()) {
+        if (VeilCompat.isVeilAvailable()) {
             try {
-                foundry.veil.api.client.render.VeilRenderer renderer = foundry.veil.api.client.render.VeilRenderSystem.renderer();
-                if (renderer != null) {
-                    foundry.veil.api.client.render.post.PostProcessingManager manager = renderer.getPostProcessingManager();
-                    if (manager != null) {
-                        manager.add(ResourceLocation.fromNamespaceAndPath("vestalihy", "thermal"));
-                    }
+                PostProcessingManager postProcessingManager;
+                VeilRenderer veilRenderer = VeilRenderSystem.renderer();
+                if (veilRenderer != null && (postProcessingManager = veilRenderer.getPostProcessingManager()) != null) {
+                    postProcessingManager.add(ResourceLocation.fromNamespaceAndPath((String)"vestalihy", (String)"thermal"));
                 }
-            } catch (Throwable ignored) {
+            }
+            catch (Throwable throwable) {
+                // empty catch block
             }
         }
     }
 
     public static void disableThermalPipeline() {
-        if (isVeilAvailable()) {
+        if (VeilCompat.isVeilAvailable()) {
             try {
-                foundry.veil.api.client.render.VeilRenderer renderer = foundry.veil.api.client.render.VeilRenderSystem.renderer();
-                if (renderer != null) {
-                    foundry.veil.api.client.render.post.PostProcessingManager manager = renderer.getPostProcessingManager();
-                    if (manager != null) {
-                        manager.remove(ResourceLocation.fromNamespaceAndPath("vestalihy", "thermal"));
-                    }
+                PostProcessingManager postProcessingManager;
+                VeilRenderer veilRenderer = VeilRenderSystem.renderer();
+                if (veilRenderer != null && (postProcessingManager = veilRenderer.getPostProcessingManager()) != null) {
+                    postProcessingManager.remove(ResourceLocation.fromNamespaceAndPath((String)"vestalihy", (String)"thermal"));
                 }
-            } catch (Throwable ignored) {
+            }
+            catch (Throwable throwable) {
+                // empty catch block
             }
         }
     }
 
-    public static void updateThermalUniforms(float time, float width, float height) {
-        if (isVeilAvailable()) {
+    public static void updateThermalUniforms(float f, float f2, float f3) {
+        if (VeilCompat.isVeilAvailable()) {
             try {
-                foundry.veil.api.client.render.VeilRenderer renderer = foundry.veil.api.client.render.VeilRenderSystem.renderer();
-                if (renderer != null) {
-                    foundry.veil.api.client.render.post.PostProcessingManager manager = renderer.getPostProcessingManager();
-                    if (manager != null) {
-                        ResourceLocation loc = ResourceLocation.fromNamespaceAndPath("vestalihy", "thermal");
-                        if (manager.isActive(loc)) {
-                            foundry.veil.api.client.render.post.PostPipeline pipeline = manager.getPipeline(loc);
-                            if (pipeline != null) {
-                                var timeUniform = pipeline.getUniformSafe("Time");
-                                if (timeUniform != null && timeUniform.isValid()) {
-                                    timeUniform.setFloat(time);
-                                }
-                                var inSizeUniform = pipeline.getUniformSafe("InSize");
-                                if (inSizeUniform != null && inSizeUniform.isValid()) {
-                                    inSizeUniform.setVector(width, height);
-                                }
-                            }
-                        }
+                PostPipeline postPipeline;
+                ResourceLocation resourceLocation;
+                PostProcessingManager postProcessingManager;
+                VeilRenderer veilRenderer = VeilRenderSystem.renderer();
+                if (veilRenderer != null && (postProcessingManager = veilRenderer.getPostProcessingManager()) != null && postProcessingManager.isActive(resourceLocation = ResourceLocation.fromNamespaceAndPath((String)"vestalihy", (String)"thermal")) && (postPipeline = postProcessingManager.getPipeline(resourceLocation)) != null) {
+                    ShaderUniformAccess shaderUniformAccess;
+                    ShaderUniformAccess shaderUniformAccess2 = postPipeline.getUniformSafe((CharSequence)"Time");
+                    if (shaderUniformAccess2 != null && shaderUniformAccess2.isValid()) {
+                        shaderUniformAccess2.setFloat(f);
+                    }
+                    if ((shaderUniformAccess = postPipeline.getUniformSafe((CharSequence)"InSize")) != null && shaderUniformAccess.isValid()) {
+                        shaderUniformAccess.setVector(f2, f3);
                     }
                 }
-            } catch (Throwable ignored) {
+            }
+            catch (Throwable throwable) {
+                // empty catch block
             }
         }
     }
+
     public static void registerPreprocessors() {
-        if (isVeilAvailable()) {
+        if (VeilCompat.isVeilAvailable()) {
             try {
-                foundry.veil.platform.VeilEventPlatform.INSTANCE.onVeilAddShaderProcessors((provider, registry) -> {
-                    registry.addPreprocessor(new com.vestalihy.client.render.VestalihyThermalPreProcessor(), false);
-                });
-            } catch (Throwable ignored) {
+                VeilEventPlatform.INSTANCE.onVeilAddShaderProcessors((resourceProvider, registry) -> registry.addPreprocessor((ShaderPreProcessor)new VestalihyThermalPreProcessor(), false));
+            }
+            catch (Throwable throwable) {
+                // empty catch block
             }
         }
     }

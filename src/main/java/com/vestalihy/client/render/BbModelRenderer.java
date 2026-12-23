@@ -1,198 +1,223 @@
 package com.vestalihy.client.render;
 
-import com.google.gson.*;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.Reader;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.ResourceManager;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
 
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.List;
-
-/**
- * Рендерер для стандартного Blockbench JSON (без format_version/GeckoLib).
- * UV координаты в JSON хранятся в пикселях (0..textureSize).
- * Для нормализации в [0,1]: u = uv_value / textureSize.
- */
 public class BbModelRenderer {
+    private final List<BakedFace> faces = new ArrayList<BakedFace>();
+    /** Габариты готовой геометрии (после поворотов элементов), в блок-координатах модели. */
+    private float minX = Float.MAX_VALUE;
+    private float minY = Float.MAX_VALUE;
+    private float minZ = Float.MAX_VALUE;
+    private float maxX = -Float.MAX_VALUE;
+    private float maxY = -Float.MAX_VALUE;
+    private float maxZ = -Float.MAX_VALUE;
 
-    private record BakedFace(
-            float[] positions, // 4 вершины * 3 float (в блоках)
-            float[] uvs,       // 4 UV * 2 float (нормализованные [0,1])
-            float[] normal     // нормаль 3 float
-    ) {}
-
-    private final List<BakedFace> faces = new ArrayList<>();
-
-    public static BbModelRenderer load(ResourceManager rm, ResourceLocation loc) {
-        BbModelRenderer r = new BbModelRenderer();
-        try (InputStream stream = rm.open(loc)) {
-            JsonObject root = JsonParser.parseReader(
-                    new InputStreamReader(stream, StandardCharsets.UTF_8)).getAsJsonObject();
-
-            // UV в Blockbench entity JSON хранятся в единицах где 16 = вся текстура.
-            // texture_size в JSON — размер текстуры в пикселях, но UV делитель всегда 16.
-            if (!root.has("elements")) return r;
-
-            for (JsonElement el : root.getAsJsonArray("elements")) {
-                r.parseElement(el.getAsJsonObject());
-            }
-        } catch (Exception e) {
-            // пустая модель если файл не найден или ошибка парсинга
-        }
-        return r;
+    public boolean hasGeometry() {
+        return this.minX <= this.maxX;
     }
 
-    private void parseElement(JsonObject el) {
-        float[] from = jsonArr3(el.getAsJsonArray("from"));
-        float[] to   = jsonArr3(el.getAsJsonArray("to"));
+    public float getPivotX() {
+        return (this.minX + this.maxX) * 0.5f;
+    }
 
-        // Вращение элемента (опционально)
-        float[] rotOrigin = {8f, 8f, 8f};
-        float   rotAngle  = 0f;
-        int     rotAxis   = 1; // Y по умолчанию
-        if (el.has("rotation")) {
-            JsonObject rot = el.getAsJsonObject("rotation");
-            rotAngle  = rot.get("angle").getAsFloat();
-            String ax = rot.get("axis").getAsString();
-            rotAxis   = ax.equals("x") ? 0 : ax.equals("y") ? 1 : 2;
-            rotOrigin = jsonArr3(rot.getAsJsonArray("origin"));
+    public float getPivotY() {
+        return (this.minY + this.maxY) * 0.5f;
+    }
+
+    public float getPivotZ() {
+        return (this.minZ + this.maxZ) * 0.5f;
+    }
+
+    private void accumulateBounds(float[] positions) {
+        for (int i = 0; i < 4; ++i) {
+            float x = positions[i * 3];
+            float y = positions[i * 3 + 1];
+            float z = positions[i * 3 + 2];
+            this.minX = Math.min(this.minX, x);
+            this.minY = Math.min(this.minY, y);
+            this.minZ = Math.min(this.minZ, z);
+            this.maxX = Math.max(this.maxX, x);
+            this.maxY = Math.max(this.maxY, y);
+            this.maxZ = Math.max(this.maxZ, z);
         }
+    }
 
-        if (!el.has("faces")) return;
-        JsonObject facesObj = el.getAsJsonObject("faces");
+    /**
+     * Тангаж/крен калибровки — вращение вокруг центра геометрии модели
+     * (yaw уже применён вызывающим рендерером).
+     */
+    public void applyCalibrationRotation(PoseStack poseStack, com.vestalihy.entity.CalibratableEntity entity) {
+        float pitch = entity.getCalibPitch();
+        float roll = entity.getCalibRoll();
+        if (pitch == 0.0f && roll == 0.0f || !this.hasGeometry()) {
+            return;
+        }
+        poseStack.translate(this.getPivotX(), this.getPivotY(), this.getPivotZ());
+        poseStack.mulPose(com.mojang.math.Axis.XP.rotationDegrees(pitch));
+        poseStack.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(roll));
+        poseStack.translate(-this.getPivotX(), -this.getPivotY(), -this.getPivotZ());
+    }
 
-        // UV в Blockbench entity JSON: делитель всегда 16 (BB UV space = 0..16 = вся текстура)
-        final float scaleU = 1f / 16f;
-        final float scaleV = 1f / 16f;
-
-        String[] faceNames = {"north", "south", "east", "west", "up", "down"};
-        for (String name : faceNames) {
-            if (!facesObj.has(name)) continue;
-            JsonObject face = facesObj.getAsJsonObject(name);
-            if (!face.has("uv")) continue;
-
-            JsonArray uv = face.getAsJsonArray("uv");
-            float u0 = uv.get(0).getAsFloat() * scaleU;
-            float v0 = uv.get(1).getAsFloat() * scaleV;
-            float u1 = uv.get(2).getAsFloat() * scaleU;
-            float v1 = uv.get(3).getAsFloat() * scaleV;
-
-            // 4 вершины грани
-            float[][] verts = getFaceVertices(name, from, to);
-            float[]   norm  = getFaceNormal(name);
-
-            // Применяем вращение элемента
-            if (rotAngle != 0f) {
-                for (float[] v : verts) {
-                    rotatePoint(v, rotOrigin, rotAxis, rotAngle);
-                }
-                rotateNormal(norm, rotAxis, rotAngle);
+    public static BbModelRenderer load(ResourceManager resourceManager, ResourceLocation resourceLocation) {
+        BbModelRenderer bbModelRenderer = new BbModelRenderer();
+        try (InputStream inputStream = resourceManager.open(resourceLocation)) {
+            JsonObject jsonObject = JsonParser.parseReader((Reader) new InputStreamReader(inputStream, StandardCharsets.UTF_8)).getAsJsonObject();
+            if (!jsonObject.has("elements")) return bbModelRenderer;
+            Iterator<JsonElement> iterator = jsonObject.getAsJsonArray("elements").iterator();
+            while (iterator.hasNext()) {
+                JsonElement jsonElement = iterator.next();
+                bbModelRenderer.parseElement(jsonElement.getAsJsonObject());
             }
+            return bbModelRenderer;
+        } catch (Exception exception) {
+            // empty catch block
+        }
+        return bbModelRenderer;
+    }
 
-            // Переводим из пикселей (Blockbench 16px = 1 блок) в блоки
+    private void parseElement(JsonObject jsonObject) {
+        float[] fArray2 = jsonArr3(jsonObject.getAsJsonArray("from"));
+        float[] fArray = jsonArr3(jsonObject.getAsJsonArray("to"));
+        boolean bl = fArray2[0] > fArray[0];
+        boolean bl2 = fArray2[1] > fArray[1];
+        boolean bl3 = fArray2[2] > fArray[2];
+        float[] fArray3 = new float[3];
+        float[] fArray4 = new float[3];
+        for (int i = 0; i < 3; ++i) {
+            fArray3[i] = Math.min(fArray2[i], fArray[i]);
+            fArray4[i] = Math.max(fArray2[i], fArray[i]);
+        }
+        float[] fArray5 = new float[]{8.0f, 8.0f, 8.0f};
+        float f = 0.0f;
+        int n = 1;
+        if (jsonObject.has("rotation")) {
+            JsonObject jsonObject2 = jsonObject.getAsJsonObject("rotation");
+            f = jsonObject2.get("angle").getAsFloat();
+            String string = jsonObject2.get("axis").getAsString();
+            n = string.equals("x") ? 0 : (string.equals("y") ? 1 : 2);
+            fArray5 = jsonArr3(jsonObject2.getAsJsonArray("origin"));
+        }
+        if (!jsonObject.has("faces")) return;
+        JsonObject facesObject = jsonObject.getAsJsonObject("faces");
+        String[] stringArray = new String[]{"north", "south", "east", "west", "up", "down"};
+        for (String string : stringArray) {
+            String string2 = string;
+            if (bl) { if (string.equals("east")) string2 = "west"; else if (string.equals("west")) string2 = "east"; }
+            if (bl2) { if (string.equals("up")) string2 = "down"; else if (string.equals("down")) string2 = "up"; }
+            if (bl3) { if (string.equals("north")) string2 = "south"; else if (string.equals("south")) string2 = "north"; }
+            if (!facesObject.has(string2)) continue;
+            JsonObject faceObj = facesObject.getAsJsonObject(string2);
+            if (!faceObj.has("uv")) continue;
+            JsonArray jsonArray = faceObj.getAsJsonArray("uv");
+            float f4 = jsonArray.get(0).getAsFloat() * 0.0625f;
+            float f5 = jsonArray.get(1).getAsFloat() * 0.0625f;
+            float f6 = jsonArray.get(2).getAsFloat() * 0.0625f;
+            float f7 = jsonArray.get(3).getAsFloat() * 0.0625f;
+            if (string.equals("north") || string.equals("south")) {
+                if (bl) { float t = f4; f4 = f6; f6 = t; }
+                if (bl2) { float t = f5; f5 = f7; f7 = t; }
+            } else if (string.equals("east") || string.equals("west")) {
+                if (bl3) { float t = f4; f4 = f6; f6 = t; }
+                if (bl2) { float t = f5; f5 = f7; f7 = t; }
+            } else if (string.equals("up") || string.equals("down")) {
+                if (bl) { float t = f4; f4 = f6; f6 = t; }
+                if (bl3) { float t = f5; f5 = f7; f7 = t; }
+            }
+            float[][] fArray6 = getFaceVertices(string, fArray3, fArray4);
+            float[] fArray7 = getFaceNormal(string);
+            if (f != 0.0f) {
+                for (float[] fArray9 : fArray6) rotatePoint(fArray9, fArray5, n, f);
+                rotateNormal(fArray7, n, f);
+            }
             float[] positions = new float[12];
-            for (int i = 0; i < 4; i++) {
-                positions[i*3]   = verts[i][0] / 16f;
-                positions[i*3+1] = verts[i][1] / 16f;
-                positions[i*3+2] = verts[i][2] / 16f;
+            for (int i = 0; i < 4; ++i) {
+                positions[i * 3] = fArray6[i][0] / 16.0f;
+                positions[i * 3 + 1] = fArray6[i][1] / 16.0f;
+                positions[i * 3 + 2] = fArray6[i][2] / 16.0f;
             }
-
-            // UV раскладка: (u0,v0) → (u0,v1) → (u1,v1) → (u1,v0)
-            float[] uvCoords = {u0, v0,  u0, v1,  u1, v1,  u1, v0};
-
-            faces.add(new BakedFace(positions, uvCoords, norm));
+            this.accumulateBounds(positions);
+            float[] uvs = new float[]{f4, f5, f4, f7, f6, f7, f6, f5};
+            this.faces.add(new BakedFace(positions, uvs, fArray7));
         }
     }
 
-    // Вершины четырёх углов грани куба (в пикселях Blockbench)
-    private static float[][] getFaceVertices(String face, float[] f, float[] t) {
-        return switch (face) {
-            case "north" -> new float[][]{{t[0],t[1],f[2]}, {t[0],f[1],f[2]}, {f[0],f[1],f[2]}, {f[0],t[1],f[2]}};
-            case "south" -> new float[][]{{f[0],t[1],t[2]}, {f[0],f[1],t[2]}, {t[0],f[1],t[2]}, {t[0],t[1],t[2]}};
-            case "east"  -> new float[][]{{t[0],t[1],t[2]}, {t[0],f[1],t[2]}, {t[0],f[1],f[2]}, {t[0],t[1],f[2]}};
-            case "west"  -> new float[][]{{f[0],t[1],f[2]}, {f[0],f[1],f[2]}, {f[0],f[1],t[2]}, {f[0],t[1],t[2]}};
-            case "up"    -> new float[][]{{f[0],t[1],f[2]}, {f[0],t[1],t[2]}, {t[0],t[1],t[2]}, {t[0],t[1],f[2]}};
-            case "down"  -> new float[][]{{f[0],f[1],t[2]}, {f[0],f[1],f[2]}, {t[0],f[1],f[2]}, {t[0],f[1],t[2]}};
-            default      -> new float[4][3];
+    private static float[][] getFaceVertices(String string, float[] fArray, float[] fArray2) {
+        return switch (string) {
+            case "north" -> new float[][]{{fArray2[0], fArray2[1], fArray[2]}, {fArray2[0], fArray[1], fArray[2]}, {fArray[0], fArray[1], fArray[2]}, {fArray[0], fArray2[1], fArray[2]}};
+            case "south" -> new float[][]{{fArray[0], fArray2[1], fArray2[2]}, {fArray[0], fArray[1], fArray2[2]}, {fArray2[0], fArray[1], fArray2[2]}, {fArray2[0], fArray2[1], fArray2[2]}};
+            case "east" -> new float[][]{{fArray2[0], fArray2[1], fArray2[2]}, {fArray2[0], fArray[1], fArray2[2]}, {fArray2[0], fArray[1], fArray[2]}, {fArray2[0], fArray2[1], fArray[2]}};
+            case "west" -> new float[][]{{fArray[0], fArray2[1], fArray[2]}, {fArray[0], fArray[1], fArray[2]}, {fArray[0], fArray[1], fArray2[2]}, {fArray[0], fArray2[1], fArray2[2]}};
+            case "up" -> new float[][]{{fArray[0], fArray2[1], fArray[2]}, {fArray[0], fArray2[1], fArray2[2]}, {fArray2[0], fArray2[1], fArray2[2]}, {fArray2[0], fArray2[1], fArray[2]}};
+            case "down" -> new float[][]{{fArray[0], fArray[1], fArray2[2]}, {fArray[0], fArray[1], fArray[2]}, {fArray2[0], fArray[1], fArray[2]}, {fArray2[0], fArray[1], fArray2[2]}};
+            default -> new float[4][3];
         };
     }
 
-    private static float[] getFaceNormal(String face) {
-        return switch (face) {
-            case "north" -> new float[]{  0,  0, -1};
-            case "south" -> new float[]{  0,  0,  1};
-            case "east"  -> new float[]{  1,  0,  0};
-            case "west"  -> new float[]{ -1,  0,  0};
-            case "up"    -> new float[]{  0,  1,  0};
-            case "down"  -> new float[]{  0, -1,  0};
-            default      -> new float[]{  0,  1,  0};
+    private static float[] getFaceNormal(String string) {
+        return switch (string) {
+            case "north" -> new float[]{0.0f, 0.0f, -1.0f};
+            case "south" -> new float[]{0.0f, 0.0f, 1.0f};
+            case "east" -> new float[]{1.0f, 0.0f, 0.0f};
+            case "west" -> new float[]{-1.0f, 0.0f, 0.0f};
+            case "up" -> new float[]{0.0f, 1.0f, 0.0f};
+            case "down" -> new float[]{0.0f, -1.0f, 0.0f};
+            default -> new float[]{0.0f, 1.0f, 0.0f};
         };
     }
 
-    private static void rotatePoint(float[] p, float[] o, int axis, float deg) {
-        float cos = (float) Math.cos(Math.toRadians(deg));
-        float sin = (float) Math.sin(Math.toRadians(deg));
-        float dx = p[0]-o[0], dy = p[1]-o[1], dz = p[2]-o[2];
-        if (axis == 0) {       // X
-            p[1] = o[1] + dy*cos - dz*sin;
-            p[2] = o[2] + dy*sin + dz*cos;
-        } else if (axis == 1) { // Y
-            p[0] = o[0] + dx*cos + dz*sin;
-            p[2] = o[2] - dx*sin + dz*cos;
-        } else {                // Z
-            p[0] = o[0] + dx*cos - dy*sin;
-            p[1] = o[1] + dx*sin + dy*cos;
-        }
+    private static void rotatePoint(float[] fArray, float[] fArray2, int n, float f) {
+        float f2 = (float) Math.cos(Math.toRadians(f));
+        float f3 = (float) Math.sin(Math.toRadians(f));
+        float f4 = fArray[0] - fArray2[0], f5 = fArray[1] - fArray2[1], f6 = fArray[2] - fArray2[2];
+        if (n == 0) { fArray[1] = fArray2[1] + f5 * f2 - f6 * f3; fArray[2] = fArray2[2] + f5 * f3 + f6 * f2; }
+        else if (n == 1) { fArray[0] = fArray2[0] + f4 * f2 + f6 * f3; fArray[2] = fArray2[2] - f4 * f3 + f6 * f2; }
+        else { fArray[0] = fArray2[0] + f4 * f2 - f5 * f3; fArray[1] = fArray2[1] + f4 * f3 + f5 * f2; }
     }
 
-    private static void rotateNormal(float[] n, int axis, float deg) {
-        float cos = (float) Math.cos(Math.toRadians(deg));
-        float sin = (float) Math.sin(Math.toRadians(deg));
-        float nx = n[0], ny = n[1], nz = n[2];
-        if (axis == 0) {
-            n[1] = ny*cos - nz*sin;  n[2] = ny*sin + nz*cos;
-        } else if (axis == 1) {
-            n[0] = nx*cos + nz*sin;  n[2] = -nx*sin + nz*cos;
-        } else {
-            n[0] = nx*cos - ny*sin;  n[1] = nx*sin + ny*cos;
-        }
+    private static void rotateNormal(float[] fArray, int n, float f) {
+        float f2 = (float) Math.cos(Math.toRadians(f)), f3 = (float) Math.sin(Math.toRadians(f));
+        float f4 = fArray[0], f5 = fArray[1], f6 = fArray[2];
+        if (n == 0) { fArray[1] = f5 * f2 - f6 * f3; fArray[2] = f5 * f3 + f6 * f2; }
+        else if (n == 1) { fArray[0] = f4 * f2 + f6 * f3; fArray[2] = -f4 * f3 + f6 * f2; }
+        else { fArray[0] = f4 * f2 - f5 * f3; fArray[1] = f4 * f3 + f5 * f2; }
     }
 
-    private static float[] jsonArr3(JsonArray a) {
-        return new float[]{a.get(0).getAsFloat(), a.get(1).getAsFloat(), a.get(2).getAsFloat()};
+    private static float[] jsonArr3(JsonArray jsonArray) {
+        return new float[]{jsonArray.get(0).getAsFloat(), jsonArray.get(1).getAsFloat(), jsonArray.get(2).getAsFloat()};
     }
 
-    /** Рисует все заранее вычисленные грани в переданный VertexConsumer. */
-    public void render(PoseStack poseStack, VertexConsumer consumer, int light) {
+    public void render(PoseStack poseStack, VertexConsumer vertexConsumer, int n) {
         PoseStack.Pose pose = poseStack.last();
-        Matrix4f mat  = pose.pose();
-        Matrix3f norm = pose.normal();
-
-        for (BakedFace f : faces) {
-            float[] p  = f.positions();
-            float[] uv = f.uvs();
-            float[] n  = f.normal();
-
-            Vector3f nVec = norm.transform(new Vector3f(n[0], n[1], n[2]));
-
-            for (int i = 0; i < 4; i++) {
-                Vector4f pos = mat.transform(new Vector4f(p[i*3], p[i*3+1], p[i*3+2], 1f));
-                consumer.addVertex(pos.x(), pos.y(), pos.z())
-                        .setColor(1f, 1f, 1f, 1f)
-                        .setUv(uv[i*2], uv[i*2+1])
-                        .setOverlay(OverlayTexture.NO_OVERLAY)
-                        .setLight(light)
-                        .setNormal(nVec.x(), nVec.y(), nVec.z());
+        Matrix4f matrix4f = pose.pose();
+        Matrix3f matrix3f = pose.normal();
+        for (BakedFace bakedFace : this.faces) {
+            float[] fArray = bakedFace.positions(), fArray2 = bakedFace.uvs(), fArray3 = bakedFace.normal();
+            Vector3f vector3f = matrix3f.transform(new Vector3f(fArray3[0], fArray3[1], fArray3[2]));
+            for (int i = 0; i < 4; ++i) {
+                Vector4f vector4f = matrix4f.transform(new Vector4f(fArray[i * 3], fArray[i * 3 + 1], fArray[i * 3 + 2], 1.0f));
+                vertexConsumer.addVertex(vector4f.x(), vector4f.y(), vector4f.z()).setColor(1.0f, 1.0f, 1.0f, 1.0f).setUv(fArray2[i * 2], fArray2[i * 2 + 1]).setOverlay(OverlayTexture.NO_OVERLAY).setLight(n).setNormal(vector3f.x(), vector3f.y(), vector3f.z());
             }
         }
     }
+
+    private record BakedFace(float[] positions, float[] uvs, float[] normal) {}
 }

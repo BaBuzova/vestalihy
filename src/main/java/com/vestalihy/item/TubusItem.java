@@ -1,63 +1,66 @@
+/*
+ * Decompiled with CFR 0.152.
+ * 
+ * Could not load the following classes:
+ *  net.minecraft.core.Direction
+ *  net.minecraft.world.InteractionResult
+ *  net.minecraft.world.entity.Entity
+ *  net.minecraft.world.entity.EntityType
+ *  net.minecraft.world.item.Item
+ *  net.minecraft.world.item.Item$Properties
+ *  net.minecraft.world.item.context.UseOnContext
+ *  net.minecraft.world.level.Level
+ *  net.minecraft.world.phys.Vec3
+ */
 package com.vestalihy.item;
 
 import com.vestalihy.entity.TubusEntity;
 import com.vestalihy.registry.ModEntities;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
-
-public class TubusItem extends Item {
-
-    public TubusItem(Properties properties) {
+public class TubusItem
+extends Item {
+    public TubusItem(Item.Properties properties) {
         super(properties);
     }
 
-    @Override
     public InteractionResult useOn(UseOnContext context) {
         Level level = context.getLevel();
         if (level.isClientSide) {
             return InteractionResult.SUCCESS;
         }
-
         Vec3 clickLoc = context.getClickLocation();
         Direction horizontalFacing = context.getHorizontalDirection();
         Direction clickedFace = context.getClickedFace();
-
         double x = clickLoc.x;
         double y = clickLoc.y;
         double z = clickLoc.z;
-
-        // Размеры хитбокса TubusEntity: 0.55 x 0.55
-        double halfWidth = 0.55 / 2.0;
-        double halfHeight = 0.55 / 2.0;
-
-        if (clickedFace == Direction.UP) {
-            // Клик сверху: низ хитбокса совпадает с y, ничего не меняем
-        } else if (clickedFace == Direction.DOWN) {
-            // Клик снизу: смещаем вниз на всю высоту
-            y -= 0.55;
-        } else {
-            // Клик сбоку: смещаем наружу по нормали на половину ширины
-            x += clickedFace.getNormal().getX() * halfWidth;
-            z += clickedFace.getNormal().getZ() * halfWidth;
-            // Центрируем хитбокс по вертикали относительно точки клика
-            y -= halfHeight;
+        double halfWidth = 0.275;
+        double halfHeight = 0.275;
+        if (clickedFace != Direction.UP) {
+            if (clickedFace == Direction.DOWN) {
+                y -= 0.55;
+            } else {
+                x += (double)clickedFace.getNormal().getX() * halfWidth;
+                z += (double)clickedFace.getNormal().getZ() * halfWidth;
+                y -= halfHeight;
+            }
         }
-
-        TubusEntity tubus = new TubusEntity(ModEntities.TUBUS.get(), level);
+        TubusEntity tubus = new TubusEntity((EntityType<? extends TubusEntity>)((EntityType)ModEntities.TUBUS.get()), level);
         tubus.moveTo(x, y, z, horizontalFacing.toYRot(), 0.0f);
         tubus.setFacing(horizontalFacing);
-
-        level.addFreshEntity(tubus);
-
+        level.addFreshEntity((Entity)tubus);
         if (context.getPlayer() != null && !context.getPlayer().getAbilities().instabuild) {
             context.getItemInHand().shrink(1);
         }
-
         return InteractionResult.CONSUME;
     }
 }
+

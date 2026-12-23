@@ -1,41 +1,69 @@
 modLoader="javafml"
 loaderVersion="[4,)"
-license="${mod_license}"
+license="Custom License"
 
 [[mixins]]
 config="vestalihy.mixins.json"
 
 [[mods]]
-modId="${mod_id}"
+modId="vestalihy"
 version="${mod_version}"
-displayName="${mod_name}"
-authors="${mod_authors}"
-description='''${mod_description}'''
+displayName="Vestalihy"
+authors="ZukoDER, BABUZOVA"
+description='''Aiming block mod for Create Big Cannons. Provides a scope-like camera view when aiming cannons.'''
 
-[[dependencies.${mod_id}]]
+[[dependencies.vestalihy]]
     modId="neoforge"
     type="required"
     versionRange="[21,)"
     ordering="NONE"
     side="BOTH"
 
-[[dependencies.${mod_id}]]
+[[dependencies.vestalihy]]
     modId="minecraft"
     type="required"
     versionRange="[1.21.1,)"
     ordering="NONE"
     side="BOTH"
 
-[[dependencies.${mod_id}]]
+[[dependencies.vestalihy]]
     modId="createbigcannons"
-    type="optional"
+    type="required"
     versionRange="[0.6,)"
     ordering="AFTER"
     side="BOTH"
 
-[[dependencies.${mod_id}]]
+[[dependencies.vestalihy]]
+    modId="cbcmodernwarfare"
+    type="required"
+    versionRange="[0.0.6,)"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.vestalihy]]
+    modId="veil"
+    type="required"
+    versionRange="[4.0.0,)"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.vestalihy]]
     modId="sable"
     type="required"
     versionRange="[1.0,)"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.vestalihy]]
+    modId="geckolib"
+    type="required"
+    versionRange="[4.8,)"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.vestalihy]]
+    modId="synaxis"
+    type="optional"
+    versionRange="[1.4.3,)"
     ordering="AFTER"
     side="BOTH"

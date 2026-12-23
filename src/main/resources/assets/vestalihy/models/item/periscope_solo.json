@@ -1,0 +1,7 @@
+{
+  "parent": "vestalihy:block/periscope_solo",
+  "textures": {
+    "3": "vestalihy:item/periscope_arc",
+    "particle": "vestalihy:item/periscope_arc"
+  }
+}

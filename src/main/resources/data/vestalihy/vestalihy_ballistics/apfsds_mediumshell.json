@@ -1,0 +1,9 @@
+{
+  "id": "cbcmodernwarfare:apfsds_mediumshell",
+  "muzzle_velocity_bpt": 8.0,
+  "gravity_bpt2": 0.03,
+  "linear_drag": 0.01,
+  "quadratic_drag": false,
+  "guided": false,
+  "max_ticks": 400
+}
